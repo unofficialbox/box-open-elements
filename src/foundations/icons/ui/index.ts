@@ -36,6 +36,12 @@ export const boxUiGlyphs = {
     `<rect x="5.25" y="5.25" width="8.5" height="8.5" rx="1.5"/>${p("M10.75 5.25V3.75a1.5 1.5 0 0 0-1.5-1.5h-5.5a1.5 1.5 0 0 0-1.5 1.5v5.5a1.5 1.5 0 0 0 1.5 1.5h1.5")}`,
   ),
   close: glyph(p("M4 4l8 8M12 4l-8 8")),
+  // IEC 5010 power symbol: a circle broken at the top, crossed by the stem.
+  power: glyph(`${p("M8 1.75v6")}${p("M4.29 5.04A5.25 5.25 0 1 0 11.71 5.04")}`),
+  // A bare triangle for round icon buttons, where `play` (triangle in a
+  // circle) reads as a circle inside a circle. Its centroid sits on the grid
+  // centre, which reads as optically centred.
+  "play-triangle": glyph(p("M5.5 3.25v9.5L13 8z")),
   "file-code": glyph(
     `${p("M4 1.75h5l3.25 3.25v9.25H4z")}${p("M9 1.75V5h3.25")}${p("M6.75 8 5.75 9.5l1 1.5")}${p("M9.5 8l1 1.5-1 1.5")}`,
   ),
@@ -59,10 +65,11 @@ export const boxUiGlyphs = {
 
 export type BoxUiGlyphName = keyof typeof boxUiGlyphs;
 
-/** Glyph names for small UI controls (chevrons, panels, links, clipboard, dismiss). */
+/** Glyph names for small UI controls (chevrons, panels, links, clipboard, dismiss, power, run). */
 export const boxUiControlGlyphNames = [
   "chevron-up", "chevron-down", "chevron-left", "chevron-right",
   "collapse-panel-left", "collapse-panel-right", "external-link", "copy", "close",
+  "power", "play-triangle",
 ] as const satisfies readonly BoxUiGlyphName[];
 
 /** Glyph names for languages and code files. */
