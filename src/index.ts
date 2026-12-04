@@ -78,6 +78,16 @@ export type {
   DesignProfileTypography,
 } from "./foundations/profiles/index.js";
 export { boxIconography, boxIconographyAliases } from "./foundations/icons/index.js";
+export {
+  boxLanguageGlyphNames,
+  boxUiControlGlyphNames,
+  boxUiGlyphs,
+  iconForLanguage,
+  iconNameForLanguage,
+  labelForLanguage,
+  type BoxLanguageGlyphName,
+  type BoxUiGlyphName,
+} from "./foundations/icons/ui/index.js";
 
 // Foundations: Adobe Spectrum's responsive grid (shared by box-grid and box-skeleton)
 export * from "./foundations/layout/index.js";

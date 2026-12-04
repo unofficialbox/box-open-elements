@@ -676,6 +676,16 @@ const renderIconsPage = (): void => {
     <h1 class="page-title">Iconography</h1>
     <span class="page-tag">${iconEntries.length} icons · ${aliasEntries.length} aliases</span>
     <div class="prose"><p>The generated Box icon manifest, normalized to <code>currentColor</code>. Aliases give package-friendly names; resolve any key with <code>resolveDesignIcon(name)</code>.</p></div>
+    ${[
+      ["Small UI glyphs", lib.boxUiControlGlyphNames],
+      ["Language and file glyphs", lib.boxLanguageGlyphNames],
+    ].map(([label, names]) => `
+    <p class="section-label">${label} (${names.length}) · 16px line set</p>
+    <div class="icon-grid">
+      ${(names as readonly string[])
+        .map(name => `<div class="icon-card"><span class="glyph" style="font-size:20px">${(lib.boxUiGlyphs as Record<string, string>)[name]}</span><code>${escapeHtml(name)}</code></div>`)
+        .join("")}
+    </div>`).join("")}
     <p class="section-label">Aliases (${aliasEntries.length})</p>
     <div class="icon-grid">
       ${aliasEntries
