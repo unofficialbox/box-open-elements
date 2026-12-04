@@ -142,6 +142,11 @@ the ordinary editor spacing; the lint gutter is unaffected. Combine them with
 the existing font family, font size, line height and gutter color properties,
 and `::part(editor)` for the outer border/radius.
 
+The `header` slot sits above the editor. Put a
+[`box-code-file-header`](./code-file-header.md) there for the language icon,
+file name, run status and actions. The editor squares off its top corners while
+the slot has content, so the two read as one surface.
+
 The fold gutter exports `fold-marker`, `fold-marker-open` and
 `fold-marker-closed` parts. Their native text, title and click behavior remain
 intact; hosts can style the two states separately, including a visual marker

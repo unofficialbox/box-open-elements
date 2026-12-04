@@ -208,6 +208,7 @@ export * from "./components/forms/text-field.js";
 // Components: output (read-only typed-value renderers)
 export * from "./components/output/formatted-value.js";
 export * from "./components/output/code-block.js";
+export * from "./components/output/code-file-header.js";
 export * from "./components/output/formatted-date.js";
 export * from "./components/output/relative-time.js";
 export * from "./components/output/formatted-number.js";

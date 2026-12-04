@@ -42,6 +42,7 @@ export interface BoxElementPropertyKeys {
   "box-chip": "disabled" | "label" | "removable" | "selectable" | "selected" | "size" | "tone" | "value";
   "box-code-block": "code" | "copyLabel" | "label" | "language";
   "box-code-editor": "bracketColors" | "completionSource" | "completions" | "currentLineStyle" | "fillHeight" | "hideHelp" | "hideProblems" | "highlights" | "label" | "language" | "passKeys" | "problems" | "readonly" | "selection" | "value" | "wrap";
+  "box-code-file-header": "fileName" | "language" | "overflow" | "status" | "statusLabel";
   "box-collaborator-avatars": "collaborators" | "label" | "max";
   "box-color-picker": "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "name" | "required" | "swatches" | "value";
   "box-combobox": "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "name" | "options" | "placeholder" | "placement" | "required" | "value";
@@ -313,6 +314,7 @@ export interface BoxElementEventMap {
     "selection-changed": CustomEvent<{ anchor: number; head: number; }>;
     "value-changed": CustomEvent<{ value: string; }>;
   };
+  "box-code-file-header": {};
   "box-collaborator-avatars": {
     "overflow": CustomEvent<{ count: number; }>;
     "select": CustomEvent<{ id: string | undefined; name: string; }>;
