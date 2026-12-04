@@ -63,6 +63,7 @@ src/patterns/
     types.ts          # built — segment/row/stats model
     engine.ts         # built — pure line+word diff engine
     diff-viewer.ts    # built — box-diff-viewer split/inline shell
+    highlight.ts      # built — lazy syntax colouring for language="javascript|typescript|go|json"
   work-queue/
     types.ts          # built — WorkItem model, transport contract, due buckets, workload lanes
     controller.ts     # built — headless queue session (filters, mutations)
@@ -193,7 +194,7 @@ version-graph and clause-lineage surfaces —
 `plans/component-opportunities.md`):
 
 - `engine` (pure and DOM-free: line-level LCS with prefix/suffix trim and a DP-size cap that degrades to whole-replacement, similar-line pairing into `changed` rows, word-level segments with whitespace coalescing, stats + navigable change ranges) — **built**
-- composed surface: `box-diff-viewer` (side-by-side `split` and unified `inline` modes over one table — synchronized scrolling by construction, per-document line-number gutters, `del`/`ins` word-level semantics, stats chip, prev/next change navigation emitting `change-focused`, escaped content) — **built**
+- composed surface: `box-diff-viewer` (side-by-side `split` and unified `inline` modes over one table — synchronized scrolling by construction, per-document line-number gutters, `del`/`ins` word-level semantics, stats chip, prev/next change navigation emitting `change-focused`, escaped content, optional lazily loaded syntax colouring via `language`; see [diff viewer](./diff-viewer.md)) — **built**
 
 ### Work Queue (workflow)
 

@@ -1,5 +1,6 @@
 import { DESIGN_SYSTEM_CHANGE_EVENT, getActiveDesignSystem, registerDesignSystem } from "./registry.js";
 import type { DesignAssetRenderer, RegisteredDesignSystemDefinition } from "./types.js";
+import { boxUiGlyphs } from "../icons/ui/index.js";
 
 const iconSvg = (viewBox: string, body: string): string =>
   `<svg viewBox="${viewBox}" width="1em" height="1em" role="img" aria-hidden="true" focusable="false">${body}</svg>`;
@@ -45,7 +46,9 @@ export const boxDefaultDesignSystem: RegisteredDesignSystemDefinition = {
   // `enableModernizedComponents`: warm-neutral greys + #222 text rather than the
   // legacy cool blue-greys. Brand blue and status colors were already aligned.
   tokens: {
-    FontFamilyBase: "InterVariable, Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif",
+    // Box Corporate Template (Q3 FY27) typeface first, then the web app's
+    // InterVariable, then Inter and system fallbacks. See docs/foundations/brand.md.
+    FontFamilyBase: "'Inter Display', InterVariable, Inter, Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif",
     SurfaceSurface: "#ffffff",
     SurfaceSurfaceHover: "#f4f4f4",
     SurfaceSurfaceSecondary: "#fbfbfb",
@@ -75,8 +78,14 @@ export const boxDefaultDesignSystem: RegisteredDesignSystemDefinition = {
     TextStatusTextError: "#b92340",
     StrokeStroke: "#e8e8e8",
     StrokeStrokeHover: "#bcbcbc",
+    // The brand template's standard container outline: cards and framed
+    // regions, a step stronger than field and divider strokes.
+    StrokeStrokeContainer: "#d0d0d0",
   },
   icons: lazyBoxIcons({
+    // Small UI and language glyphs are static: a few KB, needed at first paint
+    // by chevrons and code headers, and never worth a registry round-trip.
+    ...boxUiGlyphs,
     info: iconSvg(
       "0 0 16 16",
       '<path fill="currentColor" d="M8.5 6.5H6.25a.75.75 0 0 0 0 1.5H7v4.5h-.75a.75.75 0 1 0 0 1.5H10a.75.75 0 1 0 0-1.5h-.75V7.41s.006-.217-.02-.327A.753.753 0 0 0 8.5 6.5ZM7.75 2a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3Z" />',

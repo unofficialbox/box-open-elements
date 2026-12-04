@@ -78,6 +78,16 @@ export type {
   DesignProfileTypography,
 } from "./foundations/profiles/index.js";
 export { boxIconography, boxIconographyAliases } from "./foundations/icons/index.js";
+export {
+  boxLanguageGlyphNames,
+  boxUiControlGlyphNames,
+  boxUiGlyphs,
+  iconForLanguage,
+  iconNameForLanguage,
+  labelForLanguage,
+  type BoxLanguageGlyphName,
+  type BoxUiGlyphName,
+} from "./foundations/icons/ui/index.js";
 
 // Foundations: Adobe Spectrum's responsive grid (shared by box-grid and box-skeleton)
 export * from "./foundations/layout/index.js";
@@ -198,6 +208,7 @@ export * from "./components/forms/text-field.js";
 // Components: output (read-only typed-value renderers)
 export * from "./components/output/formatted-value.js";
 export * from "./components/output/code-block.js";
+export * from "./components/output/code-file-header.js";
 export * from "./components/output/formatted-date.js";
 export * from "./components/output/relative-time.js";
 export * from "./components/output/formatted-number.js";

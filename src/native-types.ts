@@ -42,6 +42,7 @@ export interface BoxElementPropertyKeys {
   "box-chip": "disabled" | "label" | "removable" | "selectable" | "selected" | "size" | "tone" | "value";
   "box-code-block": "code" | "copyLabel" | "label" | "language";
   "box-code-editor": "bracketColors" | "completionSource" | "completions" | "currentLineStyle" | "fillHeight" | "hideHelp" | "hideProblems" | "highlights" | "label" | "language" | "passKeys" | "problems" | "readonly" | "selection" | "value" | "wrap";
+  "box-code-file-header": "fileName" | "language" | "overflow" | "status" | "statusLabel";
   "box-collaborator-avatars": "collaborators" | "label" | "max";
   "box-color-picker": "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "name" | "required" | "swatches" | "value";
   "box-combobox": "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "name" | "options" | "placeholder" | "placement" | "required" | "value";
@@ -57,7 +58,7 @@ export interface BoxElementPropertyKeys {
   "box-datalist-item": "active" | "disabled" | "icon" | "label" | "meta" | "selected" | "value";
   "box-date-field": "clearable" | "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "max" | "min" | "name" | "required" | "value";
   "box-dialog": "confirmBusy" | "confirmBusyLabel" | "confirmDisabled" | "confirmLabel" | "confirmTone" | "description" | "heading" | "open" | "size";
-  "box-diff-viewer": "afterLabel" | "afterText" | "beforeLabel" | "beforeText" | "heading" | "mode";
+  "box-diff-viewer": "afterLabel" | "afterText" | "beforeLabel" | "beforeText" | "heading" | "language" | "mode";
   "box-distribution-timeline": "animated" | "animationDelay" | "animationDuration" | "animationEasing" | "animationLoop" | "animationPaused" | "animationPreset" | "animationStagger" | "description" | "domain" | "embedded" | "format" | "heading" | "headingLevel" | "hideNote" | "hideSamples" | "maxSamples" | "points" | "scale" | "selectable" | "selectedId" | "showSamples" | "state" | "statusMessage" | "timeUnit" | "unit" | "xLabel";
   "box-divider": "label" | "orientation";
   "box-document-list": "blocks" | "items" | "labels" | "selectableDocuments";
@@ -186,7 +187,7 @@ export interface BoxElementPropertyKeys {
   "box-tree": "items" | "label" | "value";
   "box-tree-grid": "columns" | "items" | "label" | "value";
   "box-unified-share-modal": "dataSource" | "heading" | "itemId" | "itemType" | "open";
-  "box-verdict-banner": "announce" | "heading" | "headingLevel" | "reasons" | "size" | "tone";
+  "box-verdict-banner": "announce" | "heading" | "headingLevel" | "reasons" | "size" | "tone" | "toneLabel";
   "box-version-graph": "arrows" | "heading" | "versions";
   "box-version-list": "canPromote" | "canRestore" | "heading" | "versions";
   "box-wizard-summary": "editLabel" | "emptyText" | "fields" | "heading" | "steps" | "values";
@@ -313,6 +314,7 @@ export interface BoxElementEventMap {
     "selection-changed": CustomEvent<{ anchor: number; head: number; }>;
     "value-changed": CustomEvent<{ value: string; }>;
   };
+  "box-code-file-header": {};
   "box-collaborator-avatars": {
     "overflow": CustomEvent<{ count: number; }>;
     "select": CustomEvent<{ id: string | undefined; name: string; }>;

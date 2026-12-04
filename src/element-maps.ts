@@ -40,6 +40,7 @@ import type { CheckboxGroup } from "./components/forms/checkbox-group.js";
 import type { Chip } from "./components/feedback/chip.js";
 import type { CodeBlock } from "./components/output/code-block.js";
 import type { CodeEditor } from "./components/forms/code-editor.js";
+import type { CodeFileHeader } from "./components/output/code-file-header.js";
 import type { CollaboratorAvatars } from "./patterns/share/collaborator-avatars.js";
 import type { ColorPicker } from "./components/forms/color-picker.js";
 import type { Combobox } from "./components/forms/combobox.js";
@@ -227,6 +228,7 @@ declare global {
     "box-chip": Chip;
     "box-code-block": CodeBlock;
     "box-code-editor": CodeEditor;
+    "box-code-file-header": CodeFileHeader;
     "box-collaborator-avatars": CollaboratorAvatars;
     "box-color-picker": ColorPicker;
     "box-combobox": Combobox;
@@ -416,6 +418,7 @@ export type BoxElementTagName =
   | "box-chip"
   | "box-code-block"
   | "box-code-editor"
+  | "box-code-file-header"
   | "box-collaborator-avatars"
   | "box-color-picker"
   | "box-combobox"

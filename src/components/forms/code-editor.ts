@@ -364,9 +364,18 @@ export class CodeEditor extends BaseElement {
       button{font:inherit;color:inherit;background:var(--boe-token-surface-surface,#fff);border:1px solid var(--boe-token-stroke-stroke,#ddd);border-radius:8px;padding:8px;min-height:36px}
       button:focus-visible{outline:3px solid var(--boe-token-surface-surface-brand,#0061d5);outline-offset:2px}
       @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-    </style><div part="editor"></div><p part="help" id="editor-help">Press Escape then Tab to leave the editor. Use Control-Space for suggestions.</p><div part="toolbar"><button type="button" data-direction="-1">Previous problem</button><button type="button" data-direction="1">Next problem</button><span part="problems" role="status" aria-live="polite"></span></div>`;
+      ::slotted([slot=header]){flex:none;border:1px solid var(--boe-token-stroke-stroke,#ddd);border-bottom:0;border-radius:8px 8px 0 0;overflow:hidden}
+      [part=editor][data-has-header]{border-top-left-radius:0;border-top-right-radius:0}
+    </style><slot name="header"></slot><div part="editor"></div><p part="help" id="editor-help">Press Escape then Tab to leave the editor. Use Control-Space for suggestions.</p><div part="toolbar"><button type="button" data-direction="-1">Previous problem</button><button type="button" data-direction="1">Next problem</button><span part="problems" role="status" aria-live="polite"></span></div>`;
   }
   protected setupListeners(): void {
+    // A slotted header (box-code-file-header) and the editor read as one surface.
+    const headerSlot = this.shadowRoot!.querySelector<HTMLSlotElement>("slot[name=header]")!;
+    const syncHeader = (): void => {
+      this.shadowRoot!.querySelector("[part=editor]")!.toggleAttribute("data-has-header", headerSlot.assignedElements().length > 0);
+    };
+    headerSlot.addEventListener("slotchange", syncHeader);
+    syncHeader();
     this.shadowRoot!.querySelectorAll<HTMLButtonElement>(
       "button[data-direction]",
     ).forEach((button) =>

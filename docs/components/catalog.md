@@ -106,6 +106,7 @@ the exact value in a `<time datetime>` beside the human-readable text.
 - `formatted-number` — **built** (`format-style`, not `style` — that one is a global HTML attribute)
 - `formatted-file-size` — **built**
 - `code-block` — **built** (renders code as text, never as markup; no bundled highlighting)
+- `code-file-header` — **built** (language icon, truncating file name, run status and an `actions` slot that never shrinks; optional overflow menu; fits `box-code-editor`'s `header` slot)
 
 ### Forms
 

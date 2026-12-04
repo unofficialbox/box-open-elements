@@ -1797,6 +1797,37 @@ diff.nodes = ${JSON.stringify(folderDiffDemo, null, 2)};`,
   "code-block": {
     html: `<box-code-block language="bash" code="bun add @unofficialbox/box-open-elements"></box-code-block>`,
   },
+  "code-file-header": {
+    html: `<box-code-file-header file-name="createFolder.ts" status="warning" status-label="Not passed yet">
+  <box-button slot="actions" tone="neutral" size="small" label="Connect"></box-button>
+  <box-button slot="actions" size="small" label="Run"></box-button>
+</box-code-file-header>`,
+    variants: [
+      {
+        name: "Not passed yet",
+        html: `<box-code-file-header file-name="createFolder.ts" status="warning" status-label="Not passed yet">
+  <box-button slot="actions" tone="neutral" size="small" label="Connect"></box-button>
+  <box-button slot="actions" size="small" label="Run"></box-button>
+</box-code-file-header>`,
+      },
+      {
+        name: "Long name, narrow",
+        html: `<div style="width:min(100%,18rem)"><box-code-file-header file-name="upload-large-file-with-chunked-sessions.py" status="done" status-label="Passed" overflow="menu">
+  <box-button slot="actions" tone="neutral" size="small" label="Connect"></box-button>
+  <box-button slot="actions" size="small" label="Run"></box-button>
+</box-code-file-header></div>`,
+        note: "The name truncates first and the status words step aside. With `overflow=\"menu\"` the actions move behind More actions below 20rem.",
+      },
+      {
+        name: "On a code editor",
+        html: `<box-code-editor language="javascript" value="const folder = await client.folders.getFolderById('0');" style="height:10rem">
+  <box-code-file-header slot="header" file-name="lab.js" status="failed" status-label="Could not run">
+    <box-button slot="actions" size="small" label="Run"></box-button>
+  </box-code-file-header>
+</box-code-editor>`,
+      },
+    ],
+  },
   "tile-group": {
     html: tileGroupMetadataHtml,
     variants: [

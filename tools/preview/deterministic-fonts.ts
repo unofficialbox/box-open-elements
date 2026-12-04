@@ -25,7 +25,7 @@ const dataUri = (file: string): string => {
 
 // The sans families named anywhere in the token stacks / gallery markup, all
 // mapped to the same committed face so the first-available family is stable.
-const SANS_FAMILIES = ["InterVariable", "Inter", "Lato", "Helvetica Neue", "Helvetica", "Arial"];
+const SANS_FAMILIES = ["Inter Display", "InterVariable", "Inter", "Lato", "Helvetica Neue", "Helvetica", "Arial"];
 
 /** `@font-face` + monospace-override CSS pinning fonts to the bundled DejaVu. */
 export const deterministicFontCss = (): string => {

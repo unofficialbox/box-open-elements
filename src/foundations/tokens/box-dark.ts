@@ -14,7 +14,7 @@ export const boxDarkDesignSystem: RegisteredDesignSystemDefinition = {
   // Blueprint neutral palette used by the light default. Box publishes no
   // canonical dark token set, so these are the neutral-dark analogue of it.
   tokens: {
-    FontFamilyBase: "InterVariable, Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif",
+    FontFamilyBase: "'Inter Display', InterVariable, Inter, Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif",
     SurfaceSurface: "#1c1c1c",
     SurfaceSurfaceHover: "#2a2a2a",
     SurfaceSurfaceSecondary: "#161616",
@@ -44,6 +44,8 @@ export const boxDarkDesignSystem: RegisteredDesignSystemDefinition = {
     TextStatusTextError: "#ff8a9b",
     StrokeStroke: "#3a3a3a",
     StrokeStrokeHover: "#4e4e4e",
+    // Container outline sits between stroke and hover, as #d0d0d0 does in light.
+    StrokeStrokeContainer: "#454545",
   },
   icons: boxDefaultDesignSystem.icons,
   illustrations: boxDefaultDesignSystem.illustrations,

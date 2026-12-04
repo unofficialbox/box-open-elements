@@ -25,7 +25,7 @@ export const catalog: CatalogEntry[] = [
     "progress-steps", "skeleton", "spinner", "toast", "verdict-banner",
   ]),
   ...c("Files", ["drop-zone"]),
-  ...c("Output", ["formatted-date", "formatted-duration", "relative-time", "formatted-number", "formatted-file-size", "code-block"]),
+  ...c("Output", ["formatted-date", "formatted-duration", "relative-time", "formatted-number", "formatted-file-size", "code-block", "code-file-header"]),
   ...c("Forms", [
     "code-editor",
     "calendar", "category-selector", "checkbox", "checkbox-group", "color-picker", "combobox", "date-field", "dropdown",

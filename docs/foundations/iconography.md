@@ -67,3 +67,44 @@ const svg = resolveDesignIcon("info");
 ```
 
 Components treat icon attributes as asset keys into the active design system and fall back to text or built-in rendering when the key is absent.
+
+## Small UI and language glyphs
+
+A second, separate set sits beside the illustrative iconography. These are line glyphs drawn on a 16px grid for 16–20px use. They have a 1.5px stroke with round caps and joins, and they paint with `currentColor`, so they follow text colour in light and dark themes. They are hand-drawn in `src/foundations/icons/ui/index.ts`, not generated, and they never load the lazy registry.
+
+| Group | Names |
+| --- | --- |
+| Controls | `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `collapse-panel-left`, `collapse-panel-right`, `external-link`, `copy`, `close` |
+| Languages and files | `lang-javascript`, `lang-typescript`, `lang-python`, `lang-go`, `lang-json`, `lang-shell`, `file-code` |
+
+The language glyphs are generic letter badges ("JS", "TS", "Py", "Go", braces, a prompt), not the languages' logos.
+
+`box-default` and `box-dark` register every name statically, so they resolve at first paint:
+
+```ts
+import { resolveDesignIcon } from "@unofficialbox/box-open-elements/foundations/tokens";
+
+resolveDesignIcon("chevron-down"); // SVG string
+```
+
+```html
+<box-icon-button label="Collapse details" icon="collapse-panel-right"></box-icon-button>
+```
+
+To show the right glyph for a `language` an editor or code block already takes, use the helpers:
+
+```ts
+import {
+  iconForLanguage,
+  iconNameForLanguage,
+  labelForLanguage,
+} from "@unofficialbox/box-open-elements/foundations/icons/ui";
+
+iconNameForLanguage("ts");  // "lang-typescript"
+iconNameForLanguage(".py"); // "lang-python"
+iconNameForLanguage("rust"); // "file-code" — unknown languages get the generic file
+labelForLanguage("js");     // "JavaScript", for aria-label
+iconForLanguage("go");      // SVG string
+```
+
+They accept language ids and file extensions, with or without the dot, in any case (`js`, `jsx`, `mjs`, `typescript`, `tsx`, `py`, `golang`, `jsonc`, `sh`, `bash`, `zsh`). Decorative uses keep the SVG's `aria-hidden="true"`. When the glyph alone identifies the language, label its container with `labelForLanguage()`.
