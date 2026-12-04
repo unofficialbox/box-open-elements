@@ -108,7 +108,7 @@ selected entry under `"value"`; range controls use `"range"` as the base for
 - Prefer `items` for rich objects and `options` for flat choices.
 - Prefer `value-changed` for selection/input updates.
 - Prefer `open-changed` for overlay visibility changes.
-- Prefer `ratio-changed` for resizable split panes (`detail: { ratio }` on `split-view`).
+- Prefer `ratio-changed` for resizable split panes (`detail: { ratio }` on `split-view`), and `size-changed` (`detail: { size, source }`, in px) when one pane is pixel-sized with `sized-pane`.
 - During predecessor ports, apply the preferred vocabulary directly instead of carrying old aliases forward. For an already-published API, document the migration and add an alias only when compatibility is an explicit requirement.
 
 ## Shared event contract
@@ -126,6 +126,8 @@ Recommended shared state-change events:
 - `value-changed`
 - `open-changed`
 - `ratio-changed` (`detail: { ratio }` for `split-view`)
+- `size-changed` (`detail: { size, source }` for a pixel-sized `split-view` pane)
+- `collapsed-changed` (`detail: { collapsed, source }` for `split-view`)
 - `checked-changed`
 - `selected-changed`
 

@@ -36,6 +36,7 @@ flowchart LR
 | `Select` | `<box-select>` + structured `options` property + typed `onValueChanged` |
 | `Dialog` | `<box-dialog>` + controlled `open`, typed close events, focus/ref behavior |
 | `NumberInput`, `Checkbox`, `Tabs`, `Card`, `Alert`, `Toast`, `Drawer`, `CodeBlock` | Studio controls, feedback, composition and editing surfaces |
+| `SplitView`, `SidebarToggleButton`, `EmptyState` | Layout: ratio or pixel-sized panes, rail collapse and persistence (`onRatioChanged`, `onSizeChanged`, `onCollapsedChanged`, `onDetailDismissed`), the disclosure toggle (`onToggle` with `detail.expanded`) and empty placeholders (`onAction`) |
 | `createWebComponent` | Shared property/event/ref adapter factory |
 | `useExplorerSelectionController` | React subscription to the framework-neutral selection controller |
 
@@ -92,6 +93,68 @@ applyDesignTokens(document.documentElement, "box-default");
   This cannot be undone.
 </Dialog>
 ```
+
+### Layout: an editor with a resizable details pane
+
+`SplitView` sizes the details pane in pixels with `sizedPane`, keeps the
+editor at least `minOther` wide as the window shrinks, and collapses the pane
+to a rail. Pair it with `SidebarToggleButton`: the button's `controls` points at
+the pane content, and `aria-expanded` follows `expanded`. Activating the button
+leaves focus on it.
+
+```tsx
+import { useState } from "react";
+import {
+  EmptyState,
+  SidebarToggleButton,
+  SplitView,
+  type SplitViewCollapsed,
+} from "@unofficialbox/box-open-elements-react";
+
+export function Lab({ editor }: { editor: React.ReactNode }) {
+  const [collapsed, setCollapsed] = useState<SplitViewCollapsed>("");
+  return (
+    <>
+      <SidebarToggleButton
+        controls="details"
+        direction="right"
+        label="Toggle details"
+        expanded={collapsed !== "secondary"}
+        onToggle={event => setCollapsed(event.detail.expanded ? "" : "secondary")}
+      />
+      <SplitView
+        label="Editor"
+        resizable
+        sizedPane="secondary"
+        defaultSize={360}
+        minSize={260}
+        maxSize={720}
+        minOther={420}
+        collapsed={collapsed}
+        onCollapsedChanged={event => setCollapsed(event.detail.collapsed)}
+        onSizeChanged={event => console.debug("details width", event.detail.size)}
+        style={{ height: "100%" }}
+      >
+        <div slot="primary">{editor}</div>
+        <section id="details" aria-label="Details">
+          <EmptyState heading="No requests yet" message="Run the lab to see Box API calls here." />
+        </section>
+      </SplitView>
+    </>
+  );
+}
+```
+
+On the separator, ←/→ step 10px (Shift: 50px), Home/End jump to the limits and
+Enter returns to `defaultSize`. `onCollapsedChanged` also fires when the
+built-in rail button expands the pane, so the toggle stays in step.
+
+To remember the layout across reloads, add `persistKey="lab"` and leave out
+`size` and `collapsed`. The element restores its stored state as it mounts,
+before React's first layout effect, and a controlled prop would overwrite it.
+Read the restored state from the ref instead (`ref.current.collapsed`), and
+collapse with `ref.current.toggleCollapsed()`. Storage errors, for example in
+LMS iframes that block storage, are ignored.
 
 Component props map only to element **properties**, so booleans and structured
 arrays do not depend on React attribute stringification. Declared event props

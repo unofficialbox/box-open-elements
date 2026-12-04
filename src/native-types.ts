@@ -165,7 +165,7 @@ export interface BoxElementPropertyKeys {
   "box-slider": "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "max" | "min" | "name" | "required" | "step" | "value";
   "box-spin-button": "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "max" | "min" | "name" | "required" | "step" | "value";
   "box-spinner": "label" | "size";
-  "box-split-view": "collapse" | "detailOpen" | "label" | "ratio" | "resizable";
+  "box-split-view": "collapse" | "collapsed" | "defaultSize" | "detailOpen" | "label" | "maxSize" | "minOther" | "minSize" | "persistKey" | "ratio" | "resizable" | "size" | "sizedPane";
   "box-stacked-bar-chart": "animated" | "animationDelay" | "animationDuration" | "animationEasing" | "animationLoop" | "animationPaused" | "animationPreset" | "animationStagger" | "bars" | "description" | "format" | "heading" | "orientation" | "seriesTokens" | "state" | "statusMessage" | "unit";
   "box-status-icon": "kind" | "label";
   "box-switch": "checked" | "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "name" | "required" | "value";
@@ -677,8 +677,10 @@ export interface BoxElementEventMap {
   };
   "box-spinner": {};
   "box-split-view": {
+    "collapsed-changed": CustomEvent<import("./components/layout/split-view.js").SplitViewCollapsedChangedDetail>;
     "detail-dismissed": CustomEvent<import("./components/layout/split-view.js").SplitViewDetailDismissedDetail>;
-    "ratio-changed": CustomEvent<{ ratio: number; }>;
+    "ratio-changed": CustomEvent<import("./components/layout/split-view.js").SplitViewRatioChangedDetail>;
+    "size-changed": CustomEvent<import("./components/layout/split-view.js").SplitViewSizeChangedDetail>;
   };
   "box-stacked-bar-chart": {};
   "box-status-icon": {};
