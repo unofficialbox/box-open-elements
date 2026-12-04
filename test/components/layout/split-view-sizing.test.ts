@@ -151,7 +151,10 @@ describe("SplitView user collapse, pixel sizing and persistence (#635)", () => {
     expect(element.getAttribute("collapsed")).toBe("secondary");
     expect(secondary.hasAttribute("inert")).toBe(true);
     expect(secondary.hasAttribute("data-collapsed")).toBe(true);
-    expect(separator.hidden).toBe(true);
+    // The separator holds its 0px column as an invisible, unfocusable
+    // placeholder, so the three-track list can animate.
+    expect(separator.hasAttribute("data-placeholder")).toBe(true);
+    expect(separator.tabIndex).toBe(-1);
     expect(rail.hidden).toBe(false);
     expect(rail.dataset.pane).toBe("secondary");
     expect(grid.style.getPropertyValue("--_boe-split-columns")).toBe("minmax(0, 1fr) 0px var(--box-split-view-rail-size, 2.75rem)");
@@ -169,7 +172,31 @@ describe("SplitView user collapse, pixel sizing and persistence (#635)", () => {
     expect(element.hasAttribute("collapsed")).toBe(false);
     expect(rail.hidden).toBe(true);
     expect(separator.hidden).toBe(false);
+    expect(separator.hasAttribute("data-placeholder")).toBe(false);
+    expect(separator.tabIndex).toBe(0);
     expect(railButton.hasAttribute("aria-controls")).toBe(false);
+  });
+
+  it("auto-places panes so hosts can stack them through ::part(split-view)", () => {
+    // Regression: explicit grid areas pinned both panes to row 1, so a host
+    // forcing one column (box-call-console on narrow screens) overlapped them.
+    const element = createSized();
+    const css = element.shadowRoot!.querySelector("style")!.textContent!;
+    expect(css).not.toMatch(/grid-area|grid-row|grid-column:|grid-template-rows/);
+    expect(css).toMatch(/\[part="rail"\]\[data-pane="primary"\] {\s*order: -1;/);
+    expect(css).toMatch(/\[part="separator"\]\[data-placeholder\] {\s*visibility: hidden;\s*pointer-events: none;/);
+  });
+
+  it("collapses a non-resizable split with two tracks and no separator", () => {
+    const element = document.createElement("box-split-view") as SplitView;
+    element.setAttribute("collapsed", "secondary");
+    document.body.append(element);
+    const { grid, separator } = parts(element);
+    expect(separator.hidden).toBe(true);
+    expect(separator.hasAttribute("data-placeholder")).toBe(false);
+    expect(grid.style.getPropertyValue("--_boe-split-columns")).toBe("minmax(0, 1fr) var(--box-split-view-rail-size, 2.75rem)");
+    element.collapsed = "primary";
+    expect(grid.style.getPropertyValue("--_boe-split-columns")).toBe("var(--box-split-view-rail-size, 2.75rem) minmax(0, 1fr)");
   });
 
   it("lets a rail slot replace the default expand button", () => {
@@ -282,7 +309,7 @@ describe("SplitView user collapse, pixel sizing and persistence (#635)", () => {
     expect(separator.hasAttribute("aria-valuetext")).toBe(false);
     expect(element.sizedPane).toBe("");
     element.resizable = false;
-    expect(grid.style.getPropertyValue("--_boe-split-columns")).toBe("minmax(180px, 40%) 0px minmax(0, 1fr)");
+    expect(grid.style.getPropertyValue("--_boe-split-columns")).toBe("minmax(180px, 40%) minmax(0, 1fr)");
   });
 
   it("returns to ratio aria values when sized-pane is removed", () => {
