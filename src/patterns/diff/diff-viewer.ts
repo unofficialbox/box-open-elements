@@ -6,6 +6,14 @@ import { boePanel, boeRadius } from "../../foundations/geometry/index.js";
 
 const DEFAULT_TAG_NAME = "box-diff-viewer";
 
+/** Localisable navigation wording; see `DiffViewer.labels`. */
+export interface DiffViewerLabels {
+  /** Before any navigation: "1 change", "3 changes". */
+  changeCount(total: number, locale: string): string;
+  /** After `goToChange`: "Change 2 of 3" (`position` is 1-based). */
+  changePosition(position: number, total: number, locale: string): string;
+}
+
 /** Languages the diff can colour; `plain` (default) never loads the highlighter. */
 export type DiffViewerLanguage = "javascript" | "typescript" | "go" | "json" | "plain";
 
@@ -57,6 +65,12 @@ const elementStyles = `
           flex-wrap: wrap;
           align-items: center;
           gap: ${boePanel.gap};
+          /* When an ancestor (or the host itself) is the scroll container, the
+             heading, stats and Previous/Next stay in view. */
+          position: sticky;
+          inset-block-start: 0;
+          z-index: 1;
+          background: ${boePanel.background};
         }
 
         [part="title"] {
@@ -123,8 +137,12 @@ const elementStyles = `
           box-shadow: 0 0 0 3px color-mix(in srgb, var(--boe-token-surface-surface-brand, #0061d5) 18%, transparent);
         }
 
+        /* --boe-diff-max-height bounds the rows, making the scroller the
+           scroll container so navigation never scrolls the header away. */
         [part="scroller"] {
+          max-height: var(--boe-diff-max-height, none);
           overflow-x: auto;
+          overflow-y: auto;
           border: 1px solid color-mix(in srgb, var(--boe-token-stroke-stroke, #e8e8e8) 62%, transparent);
           border-radius: ${boeRadius.large};
         }
@@ -274,6 +292,42 @@ export class DiffViewer extends BaseElement {
     this.setAttribute("after-label", value);
   }
 
+  private labelsValue: Partial<DiffViewerLabels> = {};
+
+  /**
+   * Overrides for the navigation wording, for localisation. Each is a
+   * function so plurals and word order stay correct in any language; omitted
+   * entries keep the English defaults.
+   */
+  get labels(): Partial<DiffViewerLabels> {
+    return { ...this.labelsValue };
+  }
+
+  set labels(value: Partial<DiffViewerLabels> | null | undefined) {
+    this.labelsValue = { ...(value ?? {}) };
+    if (this.isRendered) this.update();
+  }
+
+  /** The BCP 47 language the element renders in: its closest `lang`, else the document's. */
+  private get locale(): string {
+    return this.closest("[lang]")?.getAttribute("lang") || this.ownerDocument.documentElement.lang || "en";
+  }
+
+  private countLabel(total: number): string {
+    if (this.labelsValue.changeCount) return this.labelsValue.changeCount(total, this.locale);
+    let category: Intl.LDMLPluralRule = total === 1 ? "one" : "other";
+    try {
+      category = new Intl.PluralRules(this.locale).select(total);
+    } catch {
+      // An invalid lang attribute keeps the English rule.
+    }
+    return `${String(total)} ${category === "one" ? "change" : "changes"}`;
+  }
+
+  private positionLabel(index: number, total: number): string {
+    return this.labelsValue.changePosition?.(index + 1, total, this.locale) ?? `Change ${String(index + 1)} of ${String(total)}`;
+  }
+
   /** `split` (side-by-side, default) or `inline` (unified). */
   get mode(): "split" | "inline" {
     return this.getAttribute("mode") === "inline" ? "inline" : "split";
@@ -337,6 +391,23 @@ export class DiffViewer extends BaseElement {
   }
 
   /** Step change navigation programmatically; used by the header buttons. */
+  /**
+   * Bring a row into view. When the scroller is bounded (it can scroll), move
+   * only the scroller, so the header and the page stay put; otherwise ask the
+   * nearest scrolling ancestor for the least movement.
+   */
+  private revealRow(row: HTMLElement | null): void {
+    if (!row) return;
+    const scroller = this.scrollerEl;
+    if (scroller.scrollHeight > scroller.clientHeight) {
+      const rowTop = row.getBoundingClientRect().top - scroller.getBoundingClientRect().top + scroller.scrollTop;
+      const centred = rowTop - (scroller.clientHeight - row.offsetHeight) / 2;
+      scroller.scrollTop = Math.max(0, Math.min(centred, scroller.scrollHeight - scroller.clientHeight));
+      return;
+    }
+    row.scrollIntoView?.({ block: "nearest" });
+  }
+
   goToChange(index: number): void {
     const ranges = this.result?.changeRanges ?? [];
     if (!ranges.length) {
@@ -351,7 +422,7 @@ export class DiffViewer extends BaseElement {
 
     const range = ranges[clamped];
     const target = this.scrollerEl.querySelector(`[part="row"][data-row-index="${String(range?.start ?? 0)}"]`);
-    (target as HTMLElement | null)?.scrollIntoView?.({ block: "center" });
+    this.revealRow(target as HTMLElement | null);
 
     this.dispatchEvent(
       new CustomEvent("change-focused", {
@@ -556,7 +627,7 @@ export class DiffViewer extends BaseElement {
     const total = this.result?.changeRanges.length ?? 0;
     this.navEl.hidden = total === 0;
     this.navPositionEl.textContent =
-      this.activeChangeIndex >= 0 ? `Change ${String(this.activeChangeIndex + 1)} of ${String(total)}` : `${String(total)} changes`;
+      this.activeChangeIndex >= 0 ? this.positionLabel(this.activeChangeIndex, total) : this.countLabel(total);
     this.navPreviousEl.disabled = this.activeChangeIndex <= 0;
     this.navNextEl.disabled = total === 0 || this.activeChangeIndex >= total - 1;
   }

@@ -58,7 +58,7 @@ export interface BoxElementPropertyKeys {
   "box-datalist-item": "active" | "disabled" | "icon" | "label" | "meta" | "selected" | "value";
   "box-date-field": "clearable" | "description" | "disabled" | "errorMessage" | "hideLabel" | "invalid" | "label" | "max" | "min" | "name" | "required" | "value";
   "box-dialog": "actions" | "cancelLabel" | "confirmBusy" | "confirmBusyLabel" | "confirmDisabled" | "confirmLabel" | "confirmTone" | "description" | "heading" | "open" | "size";
-  "box-diff-viewer": "afterLabel" | "afterText" | "beforeLabel" | "beforeText" | "heading" | "language" | "mode";
+  "box-diff-viewer": "afterLabel" | "afterText" | "beforeLabel" | "beforeText" | "heading" | "labels" | "language" | "mode";
   "box-distribution-timeline": "animated" | "animationDelay" | "animationDuration" | "animationEasing" | "animationLoop" | "animationPaused" | "animationPreset" | "animationStagger" | "description" | "domain" | "embedded" | "format" | "heading" | "headingLevel" | "hideNote" | "hideSamples" | "maxSamples" | "points" | "scale" | "selectable" | "selectedId" | "showSamples" | "state" | "statusMessage" | "timeUnit" | "unit" | "xLabel";
   "box-divider": "label" | "orientation";
   "box-document-list": "blocks" | "items" | "labels" | "selectableDocuments";

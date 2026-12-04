@@ -46,7 +46,9 @@ opens.
 
 ```html
 <box-dialog actions="single" size="large" heading="Compare with a working solution">
-  <box-diff-viewer before-label="Your code" after-label="Solution" language="javascript"></box-diff-viewer>
+  <!-- Bound the rows, not the element, so Previous/Next stay in view. -->
+  <box-diff-viewer before-label="Your code" after-label="Solution" language="javascript"
+    style="--boe-diff-max-height: 60vh"></box-diff-viewer>
 </box-dialog>
 ```
 
