@@ -6,6 +6,17 @@ import { boePanel, boeRadius } from "../../foundations/geometry/index.js";
 
 const DEFAULT_TAG_NAME = "box-diff-viewer";
 
+/** Languages the diff can colour; `plain` (default) never loads the highlighter. */
+export type DiffViewerLanguage = "javascript" | "typescript" | "go" | "json" | "plain";
+
+const LANGUAGE_ALIASES: Record<string, DiffViewerLanguage> = {
+  javascript: "javascript", js: "javascript", jsx: "javascript", mjs: "javascript", cjs: "javascript",
+  typescript: "typescript", ts: "typescript", tsx: "typescript",
+  go: "go", golang: "go",
+  json: "json", jsonc: "json",
+  plain: "plain", text: "plain",
+};
+
 const escapeHtml = (value: string): string =>
   value
     .replaceAll("&", "&amp;")
@@ -196,7 +207,7 @@ const elementStyles = `
 export class DiffViewer extends BaseElement {
   static readonly tagName: string = DEFAULT_TAG_NAME;
   static get observedAttributes(): string[] {
-    return ["after-label", "after-text", "before-label", "before-text", "heading", "mode"];
+    return ["after-label", "after-text", "before-label", "before-text", "heading", "language", "mode"];
   }
 
   private titleEl!: HTMLElement;
@@ -272,6 +283,54 @@ export class DiffViewer extends BaseElement {
     this.setAttribute("mode", value);
   }
 
+  /**
+   * `javascript`, `typescript`, `go`, `json` or `plain` (default). Anything
+   * else (or `js`/`ts`/`golang`/`jsonc` aliases normalised) is plain. Setting a
+   * language lazily loads the syntax highlighter; plain diffs never load it.
+   */
+  get language(): DiffViewerLanguage {
+    const raw = (this.getAttribute("language") ?? "").trim().toLowerCase();
+    return Object.hasOwn(LANGUAGE_ALIASES, raw) ? LANGUAGE_ALIASES[raw]! : "plain";
+  }
+
+  set language(value: DiffViewerLanguage) {
+    if (value && value !== "plain") {
+      this.setAttribute("language", value);
+    } else {
+      this.removeAttribute("language");
+    }
+  }
+
+  private highlight: { before: { lineHtml(line: DiffLine): string }; after: { lineHtml(line: DiffLine): string } } | null = null;
+
+  private highlightKey = "";
+
+  private ensureHighlight(before: string, after: string): void {
+    const language = this.language;
+    const key = language === "plain" ? "" : `${language} ${before.length} ${before} ${after}`;
+    if (key === this.highlightKey) return;
+    this.highlightKey = key;
+    this.highlight = null;
+    if (!key || language === "plain") return;
+    import("./highlight.js")
+      .then(module => {
+        if (this.highlightKey !== key) return; // inputs moved on while loading
+        if (!this.shadowRoot!.querySelector("style[data-highlight]")) {
+          const style = document.createElement("style");
+          style.dataset.highlight = "";
+          style.textContent = module.diffHighlightStyles;
+          this.shadowRoot!.append(style);
+        }
+        this.highlight = module.highlightDiff(before, after, language);
+        if (this.result) this.rebuildTable();
+        this.scrollerEl.dataset.highlight = language;
+      })
+      .catch(() => {
+        // The CodeMirror packages are optional dependencies; without them the
+        // diff stays plain and fully usable.
+      });
+  }
+
   /** The computed diff for the current inputs. */
   get diff(): DiffResult | null {
     return this.result;
@@ -303,9 +362,12 @@ export class DiffViewer extends BaseElement {
     );
   }
 
-  private lineHtml(line: DiffLine | undefined): string {
+  private lineHtml(line: DiffLine | undefined, side: "before" | "after"): string {
     if (!line) {
       return "";
+    }
+    if (this.highlight) {
+      return this.highlight[side].lineHtml(line);
     }
     if (!line.segments) {
       return escapeHtml(line.text);
@@ -340,7 +402,7 @@ export class DiffViewer extends BaseElement {
           <tr ${attrs}>
             <td part="line-number">${String(row.before.number)}</td>
             <td part="line-number"></td>
-            <td part="cell" data-side="before">${this.lineHtml(row.before)}</td>
+            <td part="cell" data-side="before">${this.lineHtml(row.before, "before")}</td>
           </tr>
         `);
       }
@@ -349,7 +411,7 @@ export class DiffViewer extends BaseElement {
           <tr ${attrs}>
             <td part="line-number">${row.kind === "equal" && row.before ? String(row.before.number) : ""}</td>
             <td part="line-number">${String(row.after.number)}</td>
-            <td part="cell" data-side="${row.kind === "equal" ? "context" : "after"}">${this.lineHtml(row.after)}</td>
+            <td part="cell" data-side="${row.kind === "equal" ? "context" : "after"}">${this.lineHtml(row.after, "after")}</td>
           </tr>
         `);
       }
@@ -359,9 +421,9 @@ export class DiffViewer extends BaseElement {
     return `
       <tr ${attrs}>
         <td part="line-number">${row.before ? String(row.before.number) : ""}</td>
-        <td part="cell" data-side="before">${this.lineHtml(row.before)}</td>
+        <td part="cell" data-side="before">${this.lineHtml(row.before, "before")}</td>
         <td part="line-number">${row.after ? String(row.after.number) : ""}</td>
-        <td part="cell" data-side="after">${this.lineHtml(row.after)}</td>
+        <td part="cell" data-side="after">${this.lineHtml(row.after, "after")}</td>
       </tr>
     `;
   }
@@ -446,10 +508,14 @@ export class DiffViewer extends BaseElement {
     this.emptyEl.hidden = hasContent;
     this.scrollerEl.hidden = !hasContent;
 
+    // Syntax colours arrive asynchronously and re-render the table themselves;
+    // switching back to plain drops them before the rebuild below.
+    this.ensureHighlight(before, after);
+    if (this.language === "plain") delete this.scrollerEl.dataset.highlight;
     // The diff and the table rebuild only when the inputs (or mode) change;
     // navigation re-marks the active rows and label/heading changes patch the
     // header cells + aria-label in place (see below), preserving the table.
-    const signature = [this.mode, String(before.length), String(after.length), before, after].join(" ");
+    const signature = [this.mode, this.language, String(before.length), String(after.length), before, after].join(" ");
     if (signature !== this.resultSignature) {
       this.resultSignature = signature;
       this.result = hasContent ? computeTextDiff(before, after) : null;

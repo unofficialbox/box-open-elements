@@ -97,7 +97,8 @@ const ALIASES: Record<string, keyof typeof LANGUAGES> = {
 
 const lookup = (language: string | null | undefined): LanguageEntry | undefined => {
   const key = (language ?? "").trim().toLowerCase().replace(/^\./, "");
-  return LANGUAGES[key] ?? LANGUAGES[ALIASES[key] ?? ""];
+  if (Object.hasOwn(LANGUAGES, key)) return LANGUAGES[key];
+  return Object.hasOwn(ALIASES, key) ? LANGUAGES[ALIASES[key]!] : undefined;
 };
 
 /**

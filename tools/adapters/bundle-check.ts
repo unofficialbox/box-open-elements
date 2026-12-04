@@ -66,7 +66,12 @@ for (const tag of ["box-button", "box-card", "box-content-uploader", "box-flow-b
 if (barrel.bytes > direct.bytes * 1.05) throw new Error("Root import costs more than the direct wrapper");
 if (themedButton.bytes > 80_000 || themedButton.code.includes("boxGeneratedIcons")) throw new Error("A component with the theme controller retained the full icon registry in its entry chunk");
 if (!themedButton.chunks.some(chunk => chunk.bytes > 600_000)) throw new Error("The lazy icon registry chunk was not emitted");
-console.table(Object.fromEntries(Object.entries({ glyph, icons, direct, barrel, coreButton, coreRoot, themedButton, themedGlyphs }).map(([key, value]) => [key, { bytes: value.bytes, gzip: value.gzip }])));
+// Plain diffs never pay for syntax colouring: the highlighter and its parsers
+// load only when `language` is set, from a separate chunk.
+const diffViewer = await bundle(`export { DiffViewer } from "${root}/dist/entries/diff-viewer.js";`, true);
+if (diffViewer.code.includes("highlightTree") || diffViewer.code.includes("boe-hl-keyword")) throw new Error("The diff viewer entry retained the syntax highlighter");
+if (!diffViewer.chunks.some(chunk => chunk.bytes > 20_000)) throw new Error("The lazy diff highlighter chunk was not emitted");
+console.table(Object.fromEntries(Object.entries({ glyph, icons, direct, barrel, coreButton, coreRoot, themedButton, themedGlyphs, diffViewer }).map(([key, value]) => [key, { bytes: value.bytes, gzip: value.gzip }])));
 
 const vite = await viteBuild({
   configFile: false, logLevel: "error",
@@ -81,8 +86,9 @@ const vite = await viteBuild({
 const viteEntry = vite.output.find(chunk => chunk.type === "chunk" && chunk.isEntry);
 if (!viteEntry || viteEntry.type !== "chunk") throw new Error("Vite did not emit an entry");
 const entrySVGs = (viteEntry.code.match(/<svg /g) ?? []).length;
-// The theme also keeps two small bespoke status glyphs available immediately.
-if (entrySVGs !== 3 || viteEntry.code.length > 100_000) throw new Error(`Vite glyph entry retained unused SVGs: ${entrySVGs}`);
+// The theme also keeps two small bespoke status glyphs available immediately,
+// plus the 16px UI/language glyph set, which shares one <svg> template.
+if (entrySVGs !== 4 || viteEntry.code.length > 100_000) throw new Error(`Vite glyph entry retained unused SVGs: ${entrySVGs}`);
 if (!vite.output.some(chunk => chunk.type === "chunk" && !chunk.isEntry && chunk.code.includes("boxGeneratedIcons"))) throw new Error("Vite lost the lazy registry");
 console.log(`Vite single-glyph entry: ${viteEntry.code.length} bytes, ${entrySVGs} SVG`);
 
@@ -102,6 +108,6 @@ const rollupBundle = await rollup({ input: "virtual:rollup-fixture", plugins: [{
 try {
   const output = await rollupBundle.generate({ format: "es" });
   const entry = output.output.find(chunk => chunk.type === "chunk" && chunk.isEntry);
-  if (!entry || entry.type !== "chunk" || (entry.code.match(/<svg /g) ?? []).length !== 3 || entry.code.length > 100_000) throw new Error("Rollup retained the unused glyph inventory");
-  console.log(`Rollup single-glyph entry: ${entry.code.length} bytes (one named glyph plus two immediate status glyphs)`);
+  if (!entry || entry.type !== "chunk" || (entry.code.match(/<svg /g) ?? []).length !== 4 || entry.code.length > 100_000) throw new Error("Rollup retained the unused glyph inventory");
+  console.log(`Rollup single-glyph entry: ${entry.code.length} bytes (one named glyph, two immediate status glyphs and the UI glyph template)`);
 } finally { await rollupBundle.close(); }
