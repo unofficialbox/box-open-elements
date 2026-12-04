@@ -756,6 +756,42 @@ diff.nodes = ${JSON.stringify(folderDiffDemo, null, 2)};`,
   <box-grid-view slot="primary" label="Files" value="123" items='[{"value":"123","label":"Quarterly Plan.pdf","meta":"PDF · 2.1 MB","icon":"file-document"},{"value":"124","label":"Brand Guidelines.pdf","meta":"PDF · 5.4 MB","icon":"file-document"},{"value":"42","label":"Marketing","meta":"Folder · 18 items","icon":"folder"}]'></box-grid-view>
   <box-item-details-panel heading="Quarterly Plan.pdf" eyebrow="PDF · 2.4 MB" owner='{"name":"Morgan Lee","description":"Enterprise Admin"}' meta='[{"label":"Modified","value":"Jul 10, 2026"},{"label":"Status","value":"Shared"}]'></box-item-details-panel>
 </box-split-view>`,
+    variants: [
+      {
+        name: "Master detail",
+        html: `<box-split-view label="Master detail" ratio="0.4" resizable>
+  <box-grid-view slot="primary" label="Files" value="123" items='[{"value":"123","label":"Quarterly Plan.pdf","meta":"PDF · 2.1 MB","icon":"file-document"},{"value":"124","label":"Brand Guidelines.pdf","meta":"PDF · 5.4 MB","icon":"file-document"},{"value":"42","label":"Marketing","meta":"Folder · 18 items","icon":"folder"}]'></box-grid-view>
+  <box-item-details-panel heading="Quarterly Plan.pdf" eyebrow="PDF · 2.4 MB" owner='{"name":"Morgan Lee","description":"Enterprise Admin"}' meta='[{"label":"Modified","value":"Jul 10, 2026"},{"label":"Status","value":"Shared"}]'></box-item-details-panel>
+</box-split-view>`,
+      },
+      {
+        name: "Details pane with toggle",
+        html: `<div style="display:grid;gap:0.5rem">
+  <box-sidebar-toggle-button direction="right" controls="demo-split-details" label="Toggle details"></box-sidebar-toggle-button>
+  <box-split-view label="Editor" resizable sized-pane="secondary" size="360" min-size="260" max-size="720" min-other="420" persist-key="docs-split-details" style="height:18rem">
+    <box-code-block slot="primary" language="ts" code="const folder = await client.folders.getFolderById('0');"></box-code-block>
+    <section id="demo-split-details" aria-label="Details" style="padding:0.75rem">
+      <box-empty-state heading="No requests yet" message="Run the lab to see Box API calls here."></box-empty-state>
+    </section>
+  </box-split-view>
+</div>`,
+        setup: root => {
+          const split = root.querySelector("box-split-view") as (HTMLElement & { collapsed: string; toggleCollapsed(pane?: string): void }) | null;
+          const toggle = root.querySelector("box-sidebar-toggle-button") as (HTMLElement & { expanded: boolean }) | null;
+          if (!split || !toggle) return;
+          toggle.expanded = split.collapsed !== "secondary";
+          onSidebarToggle(toggle, expanded => {
+            split.collapsed = expanded ? "" : "secondary";
+          });
+          const sync = (event: Event) => {
+            toggle.expanded = (event as CustomEvent<{ collapsed: string }>).detail.collapsed !== "secondary";
+          };
+          split.addEventListener("collapsed-changed", sync);
+          return () => split.removeEventListener("collapsed-changed", sync);
+        },
+        note: "Pixel-sized details pane: drag or use ←/→, Home/End and Enter on the separator. The toggle collapses it to a rail; size and collapsed state persist via `persist-key`.",
+      },
+    ],
   },
   "nav-sidebar": {
     html: `<style>

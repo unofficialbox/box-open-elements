@@ -62,6 +62,12 @@ field description), typed `TextField` `type`/`reveal`/`autocomplete`, a controll
 `useExplorerSelectionController`, which subscribes React to the existing
 headless selection controller without duplicating its state.
 
+Layout wrappers — `SplitView` (ratio or pixel-sized panes, rail collapse,
+`persistKey`), `SidebarToggleButton` (`onToggle` with `detail.expanded`) and
+`EmptyState` — compose an editor with a resizable details pane; see the
+[React integration guide](../../docs/integration/react.md#layout-an-editor-with-a-resizable-details-pane).
+Each has its own subpath, e.g. `@unofficialbox/box-open-elements-react/split-view`.
+
 ## Status
 
 **Supported** as of `0.7.0` — `Button`, `TextField`, `Select`, and `Dialog` prove

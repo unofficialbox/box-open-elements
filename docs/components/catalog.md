@@ -151,7 +151,7 @@ See [tile group choices](./tile-group.md) for metadata, availability and disable
 - `nav-sidebar` — **built**
 - `section` — **built**
 - `sidebar-toggle-button` — **built**
-- `split-view` — **built** (emits `ratio-changed` with `detail: { ratio }` while resizing)
+- `split-view` — **built** (emits `ratio-changed` with `detail: { ratio }` while resizing; `sized-pane` switches one pane to px sizing with `size-changed`; `collapsed` turns a pane into a rail with `collapsed-changed`; `persist-key` remembers both)
 
 ### Navigation
 
