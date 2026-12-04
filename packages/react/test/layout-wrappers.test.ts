@@ -114,7 +114,9 @@ describe("Layout wrappers (#636)", () => {
       ref, expanded: true, controls: "details", direction: "right", label: "Toggle details", onToggle: toggled,
     })));
     const button = ref.current!.shadowRoot!.querySelector("button")!;
-    expect(button.getAttribute("aria-controls")).toBe("details");
+    expect(ref.current!.controls).toBe("details");
+    // ID references don't cross the shadow boundary (#643); no broken aria-controls.
+    expect(button.hasAttribute("aria-controls")).toBe(false);
     expect(button.getAttribute("aria-expanded")).toBe("true");
     expect(button.dataset.direction).toBe("right");
     expect(button.getAttribute("aria-label")).toBe("Toggle details");

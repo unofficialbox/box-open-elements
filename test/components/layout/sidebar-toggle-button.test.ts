@@ -25,14 +25,79 @@ describe("SidebarToggleButton", () => {
     expect(element.expanded).toBe(true);
   });
 
-  it("wires controls onto aria-controls for the region it operates", () => {
-    const element = document.createElement("box-sidebar-toggle-button") as SidebarToggleButton;
-    element.controls = "primary-sidebar";
-    document.body.append(element);
+  describe("controls across the shadow boundary (#643)", () => {
+    // jsdom has no ARIA element reflection; model the browser property so the
+    // reflected relationship can be observed.
+    const reflected = new WeakMap<Element, Element[] | null>();
+    const install = (): void => {
+      Object.defineProperty(HTMLButtonElement.prototype, "ariaControlsElements", {
+        configurable: true,
+        get(this: Element) { return reflected.get(this) ?? null; },
+        set(this: Element, value: Element[] | null) { reflected.set(this, value); },
+      });
+    };
+    const uninstall = (): void => {
+      delete (HTMLButtonElement.prototype as { ariaControlsElements?: unknown }).ariaControlsElements;
+    };
+    afterEach(uninstall);
 
-    expect(element.shadowRoot?.querySelector('[part="button"]')?.getAttribute("aria-controls")).toBe(
-      "primary-sidebar",
-    );
+    const innerButton = (element: SidebarToggleButton) =>
+      element.shadowRoot!.querySelector('[part="button"]') as HTMLButtonElement & { ariaControlsElements?: Element[] | null };
+
+    it("never writes an aria-controls ID that cannot resolve inside the shadow root", () => {
+      const panel = document.createElement("nav");
+      panel.id = "primary-sidebar";
+      const element = document.createElement("box-sidebar-toggle-button") as SidebarToggleButton;
+      element.controls = "primary-sidebar";
+      document.body.append(panel, element);
+      const button = innerButton(element);
+      expect(button.hasAttribute("aria-controls")).toBe(false);
+      // The ID would be meaningless from inside the shadow root.
+      expect(element.shadowRoot!.getElementById("primary-sidebar")).toBeNull();
+      expect(element.controls).toBe("primary-sidebar");
+    });
+
+    it("relates a light-DOM toggle to a light-DOM panel through element reflection", () => {
+      install();
+      const panel = document.createElement("nav");
+      panel.id = "primary-sidebar";
+      const element = document.createElement("box-sidebar-toggle-button") as SidebarToggleButton;
+      element.controls = "primary-sidebar";
+      document.body.append(panel, element);
+      const button = innerButton(element);
+      expect(button.ariaControlsElements).toEqual([panel]);
+      expect(button.hasAttribute("aria-controls")).toBe(false);
+
+      element.controls = "missing";
+      expect(button.ariaControlsElements).toBeNull();
+      element.removeAttribute("controls");
+      expect(button.ariaControlsElements).toBeNull();
+    });
+
+    it("resolves a panel rendered after the toggle in the same task", async () => {
+      install();
+      const element = document.createElement("box-sidebar-toggle-button") as SidebarToggleButton;
+      element.controls = "late-panel";
+      document.body.append(element);
+      const panel = document.createElement("aside");
+      panel.id = "late-panel";
+      document.body.append(panel);
+      await Promise.resolve();
+      expect(innerButton(element).ariaControlsElements).toEqual([panel]);
+    });
+
+    it("resolves within the host's own shadow tree when nested in a component", () => {
+      install();
+      const outer = document.createElement("div");
+      document.body.append(outer);
+      const shadow = outer.attachShadow({ mode: "open" });
+      const panel = document.createElement("section");
+      panel.id = "details";
+      const element = document.createElement("box-sidebar-toggle-button") as SidebarToggleButton;
+      element.controls = "details";
+      shadow.append(panel, element);
+      expect(innerButton(element).ariaControlsElements).toEqual([panel]);
+    });
   });
 
   it("toggles expanded state and emits a toggle event on click", () => {

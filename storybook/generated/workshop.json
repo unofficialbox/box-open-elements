@@ -11189,7 +11189,7 @@
           "kind": "attribute",
           "name": "controls",
           "type": "string",
-          "description": "ID of the controlled sidebar."
+          "description": "ID of the controlled sidebar, in the same tree as the toggle. Exposed to assistive tech through ARIA element reflection, never as a cross-shadow aria-controls string."
         },
         {
           "kind": "attribute",

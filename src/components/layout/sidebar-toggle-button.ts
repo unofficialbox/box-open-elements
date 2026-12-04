@@ -64,8 +64,10 @@ const sidebarToggleButtonStyles = `
  * A disclosure control that expands and collapses a companion `box-nav-sidebar`.
  * It owns only its own `expanded` state and announces changes with a `toggle`
  * event (`detail.expanded`); a host wires that to the sidebar's `collapsed`
- * property. `controls` reflects to `aria-controls` so assistive tech can tie the
- * button to the region it operates.
+ * property. `controls` names the region it operates by ID, resolved in the
+ * host's tree and related to the inner button through ARIA element reflection
+ * (`ariaControlsElements`), because an `aria-controls` ID cannot cross the
+ * shadow boundary.
  */
 export class SidebarToggleButton extends BaseElement {
   static readonly tagName: string = DEFAULT_TAG_NAME;
@@ -167,13 +169,43 @@ export class SidebarToggleButton extends BaseElement {
     // Native hover tooltip reflects the action the next click performs.
     this.buttonEl.title = expanded ? "Collapse sidebar" : "Expand sidebar";
 
-    if (this.controls) {
-      this.buttonEl.setAttribute("aria-controls", this.controls);
-    } else {
-      this.buttonEl.removeAttribute("aria-controls");
-    }
+    this.syncControls();
 
     this.buttonEl.disabled = this.disabled;
+  }
+
+  connectedCallback(): void {
+    super.connectedCallback();
+    // The controlled region often renders after the toggle; look again once
+    // the current task's markup has landed.
+    if (this.controls && !this.resolveControlled()) queueMicrotask(() => this.syncControls());
+  }
+
+  /** The element `controls` names, looked up in the tree the host lives in. */
+  private resolveControlled(): HTMLElement | null {
+    const id = this.controls;
+    if (!id || !this.isConnected) return null;
+    const root = this.getRootNode() as Document | ShadowRoot;
+    return (root.getElementById?.(id) as HTMLElement | null) ?? null;
+  }
+
+  /**
+   * ID references do not cross shadow boundaries: copying `controls` onto the
+   * inner button as `aria-controls` would point at nothing (axe:
+   * aria-valid-attr-value) whenever the region lives outside this shadow root,
+   * which is the normal case. ARIA element reflection may reference elements
+   * in shadow-including ancestor trees, so relate the button to the element
+   * itself. Without reflection support the relationship is omitted rather
+   * than emitted broken.
+   */
+  private syncControls(): void {
+    if (!this.buttonEl) return;
+    this.buttonEl.removeAttribute("aria-controls");
+    const target = this.resolveControlled();
+    const button = this.buttonEl as HTMLButtonElement & { ariaControlsElements?: Element[] | null };
+    if ("ariaControlsElements" in button) {
+      button.ariaControlsElements = target ? [target] : null;
+    }
   }
 }
 

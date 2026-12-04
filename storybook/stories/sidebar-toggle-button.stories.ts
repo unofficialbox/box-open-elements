@@ -10,7 +10,7 @@ const sidebarToggleButton: StoryModule = {
     sourceSnippet: `<box-sidebar-toggle-button label="Toggle navigation" controls="demo-nav-sidebar"></box-sidebar-toggle-button>`,
     referenceRows: [
       { kind: "attribute", name: "label", type: "string", description: "Accessible button label." },
-      { kind: "attribute", name: "controls", type: "string", description: "ID of the controlled sidebar." },
+      { kind: "attribute", name: "controls", type: "string", description: "ID of the controlled sidebar, in the same tree as the toggle. Exposed to assistive tech through ARIA element reflection, never as a cross-shadow aria-controls string." },
       { kind: "attribute", name: "expanded", type: "string", description: "`true` or `false`; defaults to expanded." },
       { kind: "attribute", name: "disabled", type: "boolean", description: "Disables the toggle button." },
       { kind: "attribute", name: "direction", type: '"left" | "right"', description: "Which side the companion sidebar sits on (mirrors the glyph)." },
