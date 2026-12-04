@@ -8,6 +8,7 @@ DialogElement.register();
 
 export type DialogConfirmTone = "primary" | "danger";
 export type DialogSize = "small" | "medium" | "large" | "fullscreen";
+export type DialogActions = "default" | "single";
 
 export type DialogProps = WebComponentProps & {
   children?: ReactNode;
@@ -15,6 +16,10 @@ export type DialogProps = WebComponentProps & {
   heading?: string;
   description?: string;
   confirmLabel?: string;
+  /** Wording of the cancel button (default "Cancel"). */
+  cancelLabel?: string;
+  /** `"single"` shows one button labelled by `confirmLabel` (default "Close"), for read-only content. */
+  actions?: DialogActions;
   confirmTone?: DialogConfirmTone;
   confirmDisabled?: boolean;
   confirmBusy?: boolean;
@@ -29,7 +34,7 @@ export type DialogProps = WebComponentProps & {
 export const Dialog = createWebComponent<DialogElement, DialogProps>({
   tagName: "box-dialog",
   displayName: "Dialog",
-  propertyNames: ["open", "heading", "description", "confirmLabel", "confirmTone", "confirmDisabled", "confirmBusy", "confirmBusyLabel", "size"],
+  propertyNames: ["open", "heading", "description", "confirmLabel", "cancelLabel", "actions", "confirmTone", "confirmDisabled", "confirmBusy", "confirmBusyLabel", "size"],
   events: [
     { propName: "onOpenChanged", eventName: "open-changed" },
     { propName: "onConfirm", eventName: "confirm" },
@@ -45,6 +50,8 @@ export const Dialog = createWebComponent<DialogElement, DialogProps>({
     if (props.confirmLabel !== undefined) {
       element.confirmLabel = props.confirmLabel;
     }
+    if (props.cancelLabel !== undefined) element.cancelLabel = props.cancelLabel;
+    if (props.actions !== undefined) element.actions = props.actions;
     if (props.confirmTone !== undefined) element.confirmTone = props.confirmTone;
     if (props.confirmDisabled !== undefined) element.confirmDisabled = props.confirmDisabled;
     if (props.confirmBusy !== undefined) element.confirmBusy = props.confirmBusy;

@@ -6784,7 +6784,31 @@
           "kind": "attribute",
           "name": "confirm-label",
           "type": "string",
-          "description": "Primary action label."
+          "description": "Primary action label; default Confirm, or Close with actions=\"single\"."
+        },
+        {
+          "kind": "attribute",
+          "name": "cancel-label",
+          "type": "string",
+          "description": "Cancel button label; default Cancel."
+        },
+        {
+          "kind": "attribute",
+          "name": "actions",
+          "type": "\"default\" | \"single\"",
+          "description": "single shows one button (the confirm part) for read-only content and focuses it on open. Escape and the backdrop still emit cancel."
+        },
+        {
+          "kind": "event",
+          "name": "cancel",
+          "type": "CustomEvent",
+          "description": "Cancel, Escape or a backdrop click dismissed the dialog."
+        },
+        {
+          "kind": "event",
+          "name": "confirm",
+          "type": "CustomEvent",
+          "description": "The confirm (or single) button was activated."
         },
         {
           "kind": "attribute",
