@@ -187,7 +187,7 @@ export interface BoxElementPropertyKeys {
   "box-tree": "items" | "label" | "value";
   "box-tree-grid": "columns" | "items" | "label" | "value";
   "box-unified-share-modal": "dataSource" | "heading" | "itemId" | "itemType" | "open";
-  "box-verdict-banner": "announce" | "heading" | "headingLevel" | "reasons" | "size" | "tone";
+  "box-verdict-banner": "announce" | "heading" | "headingLevel" | "reasons" | "size" | "tone" | "toneLabel";
   "box-version-graph": "arrows" | "heading" | "versions";
   "box-version-list": "canPromote" | "canRestore" | "heading" | "versions";
   "box-wizard-summary": "editLabel" | "emptyText" | "fields" | "heading" | "steps" | "values";
