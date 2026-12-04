@@ -24,6 +24,7 @@ describe("UI and language glyphs (#637)", () => {
     expect(boxUiControlGlyphNames).toEqual([
       "chevron-up", "chevron-down", "chevron-left", "chevron-right",
       "collapse-panel-left", "collapse-panel-right", "external-link", "copy", "close",
+      "power", "play-triangle",
     ]);
     expect(boxLanguageGlyphNames).toEqual([
       "lang-javascript", "lang-typescript", "lang-python", "lang-go", "lang-json", "lang-shell", "file-code",
@@ -65,6 +66,27 @@ describe("UI and language glyphs (#637)", () => {
     expect(icon?.getAttribute("data-icon-source")).toBe("design-system");
     expect(icon?.innerHTML).toContain('viewBox="0 0 16 16"');
     button.remove();
+  });
+
+  it("offers power and a bare play triangle for round icon buttons (#648)", () => {
+    IconButton.register();
+    for (const name of ["power", "play-triangle"]) {
+      expect(resolveDesignIcon(name, "box-default")).toBe(boxUiGlyphs[name as keyof typeof boxUiGlyphs]);
+      expect(resolveDesignIcon(name, "box-dark")).toBe(boxUiGlyphs[name as keyof typeof boxUiGlyphs]);
+      const button = document.createElement("box-icon-button") as IconButton;
+      button.setAttribute("label", name === "power" ? "Connect" : "Run code");
+      button.setAttribute("icon", name);
+      document.body.append(button);
+      const icon = button.shadowRoot!.querySelector("[data-icon-source]");
+      expect(icon?.getAttribute("data-icon-source"), name).toBe("design-system");
+      button.remove();
+    }
+    // The plain triangle has no enclosing circle, unlike the iconography's play.
+    expect(boxUiGlyphs["play-triangle"]).not.toContain("<circle");
+    expect(boxUiGlyphs["play-triangle"].match(/<path /g)).toHaveLength(1);
+    // Power: a stem plus a broken ring, not a closed circle.
+    expect(boxUiGlyphs.power.match(/<path /g)).toHaveLength(2);
+    expect(boxUiGlyphs.power).not.toContain("<circle");
   });
 
   it("maps languages and extensions to glyphs and labels", () => {

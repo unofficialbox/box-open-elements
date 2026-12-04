@@ -74,7 +74,7 @@ A second, separate set sits beside the illustrative iconography. These are line 
 
 | Group | Names |
 | --- | --- |
-| Controls | `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `collapse-panel-left`, `collapse-panel-right`, `external-link`, `copy`, `close` |
+| Controls | `chevron-up`, `chevron-down`, `chevron-left`, `chevron-right`, `collapse-panel-left`, `collapse-panel-right`, `external-link`, `copy`, `close`, `power`, `play-triangle` |
 | Languages and files | `lang-javascript`, `lang-typescript`, `lang-python`, `lang-go`, `lang-json`, `lang-shell`, `file-code` |
 
 The language glyphs are generic letter badges ("JS", "TS", "Py", "Go", braces, a prompt), not the languages' logos.
@@ -89,7 +89,11 @@ resolveDesignIcon("chevron-down"); // SVG string
 
 ```html
 <box-icon-button label="Collapse details" icon="collapse-panel-right"></box-icon-button>
+<box-icon-button label="Run code" icon="play-triangle"></box-icon-button>
+<box-icon-button label="Connect" icon="power"></box-icon-button>
 ```
+
+`power` is the IEC 5010 standby symbol: a broken circle with a vertical stem. In a round icon button, use `play-triangle`, a bare triangle optically centred on the grid. The illustrative `play` and `solid-play` draw their triangle inside a circle, which reads as a circle within a circle.
 
 To show the right glyph for a `language` an editor or code block already takes, use the helpers:
 
