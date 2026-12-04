@@ -46,7 +46,9 @@ export const boxDefaultDesignSystem: RegisteredDesignSystemDefinition = {
   // `enableModernizedComponents`: warm-neutral greys + #222 text rather than the
   // legacy cool blue-greys. Brand blue and status colors were already aligned.
   tokens: {
-    FontFamilyBase: "InterVariable, Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif",
+    // Box Corporate Template (Q3 FY27) typeface first, then the web app's
+    // InterVariable, then Inter and system fallbacks. See docs/foundations/brand.md.
+    FontFamilyBase: "'Inter Display', InterVariable, Inter, Lato, 'Helvetica Neue', Helvetica, Arial, sans-serif",
     SurfaceSurface: "#ffffff",
     SurfaceSurfaceHover: "#f4f4f4",
     SurfaceSurfaceSecondary: "#fbfbfb",
@@ -76,6 +78,9 @@ export const boxDefaultDesignSystem: RegisteredDesignSystemDefinition = {
     TextStatusTextError: "#b92340",
     StrokeStroke: "#e8e8e8",
     StrokeStrokeHover: "#bcbcbc",
+    // The brand template's standard container outline: cards and framed
+    // regions, a step stronger than field and divider strokes.
+    StrokeStrokeContainer: "#d0d0d0",
   },
   icons: lazyBoxIcons({
     // Small UI and language glyphs are static: a few KB, needed at first paint

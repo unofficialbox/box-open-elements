@@ -148,6 +148,7 @@ applyDesignTokens(document.documentElement, "acme");
 | `textDanger` | `TextTextDanger` | destructive/error text |
 | `borderDefault` | `StrokeStroke` | default border/divider |
 | `borderHover` | `StrokeStrokeHover` | emphasized or hovered border |
+| `borderContainer` | `StrokeStrokeContainer` | standard container outline (cards, framed regions); the brand template's `#D0D0D0` |
 
 The exported `SemanticDesignTokenMap` type includes the full surface, status,
 badge, illustration, text, border, and base-font vocabulary. Custom token names

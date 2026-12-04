@@ -46,6 +46,7 @@ export const SEMANTIC_TOKEN_ALIASES = {
   textStatusError: "TextStatusTextError",
   borderDefault: "StrokeStroke",
   borderHover: "StrokeStrokeHover",
+  borderContainer: "StrokeStrokeContainer",
 } as const;
 
 export const normalizeDesignTokens = (
