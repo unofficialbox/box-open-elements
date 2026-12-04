@@ -32,3 +32,29 @@ Set `language` to colour code on both sides, in both modes:
 - **Optional dependencies.** The parsers come from the CodeMirror packages, which are optional dependencies of the core package. If they aren't installed, the diff stays plain and fully usable.
 
 When colours have been applied, the scrolling region carries `data-highlight="<language>"`.
+
+## Navigation
+
+Previous and Next step through changes. `goToChange(index)` does the same from code and emits `change-focused` with `{ index, total }`.
+
+The position label reads "1 change" or "3 changes" before any navigation, and "Change 2 of 3" after it. The plural comes from `Intl.PluralRules` in the element's language: its closest `lang` attribute, else the document's. To localise the wording, set `labels`:
+
+```ts
+diff.labels = {
+  changeCount: (total, locale) =>
+    `${total} ${new Intl.PluralRules(locale).select(total) === "one" ? "modification" : "modifications"}`,
+  changePosition: (position, total) => `Modification ${position} sur ${total}`,
+};
+```
+
+## Bounded height
+
+Give the rows a maximum height with `--boe-diff-max-height`. The `scroller` part then becomes the scroll container. `goToChange()` scrolls only the rows, so the header and Previous/Next stay visible, and the page doesn't jump.
+
+```css
+box-diff-viewer {
+  --boe-diff-max-height: 60vh;
+}
+```
+
+Prefer this over `max-height` with `overflow: auto` on the element itself. If an ancestor or the host does scroll, the header is `position: sticky`, so it stays in view anyway. When the scroller is unbounded, `goToChange()` asks for the least movement (`scrollIntoView({ block: "nearest" })`) rather than centring the row.

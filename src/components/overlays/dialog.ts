@@ -156,6 +156,10 @@ const dialogStyles = `
   ${boeNeutralInteractiveStyles('[part="cancel"]')}
   ${boeBrandInteractiveStyles('[part="confirm"]')}
 
+  [part="cancel"][hidden] {
+    display: none;
+  }
+
   [part="confirm"][data-tone="danger"] {
     color: var(--boe-token-surface-surface, #ffffff);
     background: ${dangerFill};
@@ -174,7 +178,7 @@ const dialogStyles = `
 export class Dialog extends BaseElement {
   static readonly tagName: string = DEFAULT_TAG_NAME;
   static get observedAttributes(): string[] {
-    return ["confirm-busy", "confirm-busy-label", "confirm-disabled", "confirm-label", "confirm-tone", "description", "heading", "open", "size"];
+    return ["actions", "cancel-label", "confirm-busy", "confirm-busy-label", "confirm-disabled", "confirm-label", "confirm-tone", "description", "heading", "open", "size"];
   }
 
   private openValue = false;
@@ -225,7 +229,34 @@ export class Dialog extends BaseElement {
   }
 
   get confirmLabel(): string {
-    return this.getAttribute("confirm-label") ?? "Confirm";
+    return this.getAttribute("confirm-label") ?? (this.actions === "single" ? "Close" : "Confirm");
+  }
+
+  /**
+   * `"single"` (alias `"acknowledge"`) renders one button — the confirm part,
+   * labelled by `confirm-label` (default "Close") — for read-only content.
+   * `"default"` renders Cancel and Confirm.
+   */
+  get actions(): "default" | "single" {
+    const value = this.getAttribute("actions");
+    return value === "single" || value === "acknowledge" ? "single" : "default";
+  }
+
+  set actions(value: "default" | "single") {
+    if (value === "single") {
+      this.setAttribute("actions", "single");
+    } else {
+      this.removeAttribute("actions");
+    }
+  }
+
+  /** Wording of the cancel button; defaults to "Cancel". */
+  get cancelLabel(): string {
+    return this.getAttribute("cancel-label") ?? "Cancel";
+  }
+
+  set cancelLabel(value: string) {
+    this.setAttribute("cancel-label", value);
   }
 
   set confirmLabel(value: string) {
@@ -336,6 +367,9 @@ export class Dialog extends BaseElement {
       }
 
       if (target.getAttribute("part") === "backdrop") {
+        // A backdrop dismissal is a cancel, exactly like Escape, so hosts
+        // can handle every way out of the dialog in one place.
+        this.dispatchEvent(new CustomEvent("cancel", { bubbles: true, composed: true }));
         this.close();
         return;
       }
@@ -455,6 +489,11 @@ export class Dialog extends BaseElement {
       this.descriptionEl.textContent = description;
       this.descriptionEl.hidden = !description;
     }
+    const cancelEl = this.hostEl.querySelector<HTMLButtonElement>('[part="cancel"]');
+    if (cancelEl) {
+      cancelEl.textContent = this.cancelLabel;
+      cancelEl.hidden = this.actions === "single";
+    }
     if (this.confirmEl) {
       this.confirmEl.textContent = this.confirmBusy && this.confirmBusyLabel
         ? this.confirmBusyLabel : this.confirmLabel;
@@ -468,8 +507,12 @@ export class Dialog extends BaseElement {
       queueMicrotask(() => {
         // A close/reopen or disconnect can supersede the queued opening.
         if (!this.isConnected || !this.open || surface !== this.hostEl.querySelector('[part="dialog"]')) return;
-        const target = this.confirmTone === "danger"
-          ? this.hostEl.querySelector<HTMLElement>('[part="cancel"]') : surface;
+        // Single-action dialogs focus their one button; destructive ones the
+        // safe choice; otherwise the surface, so reading starts at the top.
+        const target = this.actions === "single"
+          ? this.confirmEl
+          : this.confirmTone === "danger"
+            ? this.hostEl.querySelector<HTMLElement>('[part="cancel"]') : surface;
         target?.focus();
       });
     }

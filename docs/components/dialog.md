@@ -37,6 +37,39 @@ import { Dialog } from "@unofficialbox/box-open-elements-react";
 See the **Waiting for setup** variant in the live Dialog docs for a simulated
 prerequisite completing while the dialog remains open.
 
+## Read-only content: one action
+
+For content with nothing to confirm, such as a comparison or a help panel, use
+`actions="single"`. The dialog shows one button: the `confirm` part, labelled
+by `confirm-label`, which defaults to "Close". It focuses that button when it
+opens.
+
+```html
+<box-dialog actions="single" size="large" heading="Compare with a working solution">
+  <!-- Bound the rows, not the element, so Previous/Next stay in view. -->
+  <box-diff-viewer before-label="Your code" after-label="Solution" language="javascript"
+    style="--boe-diff-max-height: 60vh"></box-diff-viewer>
+</box-dialog>
+```
+
+| Way out | Event |
+| --- | --- |
+| The button | `confirm` |
+| Escape | `cancel` |
+| Backdrop click | `cancel` |
+
+Every way out also emits `open-changed` with `open: false`, so a host that only
+needs to know the dialog closed can listen for that alone. `actions` also
+accepts `"acknowledge"` as an alias.
+
+To keep both buttons with different wording, set `cancel-label`:
+
+```html
+<box-dialog heading="Discard changes?" confirm-label="Discard" cancel-label="Keep editing"></box-dialog>
+```
+
+In React, these are `actions="single"` and `cancelLabel` on `Dialog`.
+
 ## Destructive confirmations
 
 Use `confirm-tone="danger"` (property `confirmTone`, including the React
