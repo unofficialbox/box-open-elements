@@ -27,25 +27,15 @@ const splitViewStyles = `
 
   [part="split-view"] {
     display: grid;
-    grid-template-columns: var(--_boe-split-columns, minmax(180px, 38%) 0px minmax(0, 1fr));
-    grid-template-rows: minmax(0, 1fr);
+    grid-template-columns: var(--_boe-split-columns, minmax(180px, 38%) minmax(0, 1fr));
     align-items: stretch;
     height: 100%;
   }
 
-  /* Explicit placement keeps three tracks in every state, so a collapse can
-     interpolate the track list instead of jumping between track counts. */
-  [part="primary"] {
-    grid-area: 1 / 1;
-  }
-
-  [part="separator"] {
-    grid-area: 1 / 2;
-  }
-
-  [part="secondary"] {
-    grid-area: 1 / 3;
-  }
+  /* Panes are auto-placed, never pinned to a grid area: hosts restyle
+     ::part(split-view) (for example one column that stacks the panes on
+     narrow screens) and rely on the visible children flowing into rows. The
+     track list always matches the visible children; the rail joins by order. */
 
   [part="primary"],
   [part="secondary"] {
@@ -65,8 +55,6 @@ const splitViewStyles = `
   }
 
   [part="rail"] {
-    grid-row: 1;
-    grid-column: 3;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -77,7 +65,7 @@ const splitViewStyles = `
   }
 
   [part="rail"][data-pane="primary"] {
-    grid-column: 1;
+    order: -1;
     border-inline-start: 0;
     border-inline-end: 1px solid color-mix(in srgb, var(--boe-token-stroke-stroke, #e8e8e8) 82%, transparent);
   }
@@ -136,6 +124,14 @@ const splitViewStyles = `
 
   [part="separator"][hidden] {
     display: none;
+  }
+
+  /* While a resizable split is collapsed, the separator holds its (0px)
+     column so the track count stays three and the collapse can animate. It
+     is invisible, inert to pointers and out of the accessibility tree. */
+  [part="separator"][data-placeholder] {
+    visibility: hidden;
+    pointer-events: none;
   }
 
   [part="separator"]::before {
@@ -815,20 +811,26 @@ export class SplitView extends BaseElement {
     });
   }
 
-  private columns(collapsed: SplitViewCollapsed, separatorTrack: string): string {
-    if (collapsed === "secondary") return `minmax(0, 1fr) 0px ${RAIL_TRACK}`;
-    if (collapsed === "primary") return `${RAIL_TRACK} 0px minmax(0, 1fr)`;
+  /**
+   * One track per visible, auto-placed child. A resizable split always has
+   * the separator in flow — 12px, or a 0px placeholder while collapsed — so
+   * expanding and collapsing interpolate between three-track lists.
+   */
+  private columns(collapsed: SplitViewCollapsed): string {
+    const resizable = this.resizable;
+    const join = (first: string, second: string): string =>
+      resizable ? `${first} ${collapsed ? "0px" : `${SEPARATOR_SIZE}px`} ${second}` : `${first} ${second}`;
+    if (collapsed === "secondary") return join("minmax(0, 1fr)", RAIL_TRACK);
+    if (collapsed === "primary") return join(RAIL_TRACK, "minmax(0, 1fr)");
     const sizedPane = this.sizedPane;
     if (sizedPane) {
       // CSS enforces the other pane's floor on every window resize, so the
       // guarantee does not depend on a resize observer firing in time.
-      const reserved = this.minOther + (this.resizable ? SEPARATOR_SIZE : 0);
+      const reserved = this.minOther + (resizable ? SEPARATOR_SIZE : 0);
       const track = `min(${this.size}px, max(0px, calc(100% - ${reserved}px)))`;
-      return sizedPane === "secondary"
-        ? `minmax(0, 1fr) ${separatorTrack} ${track}`
-        : `${track} ${separatorTrack} minmax(0, 1fr)`;
+      return sizedPane === "secondary" ? join("minmax(0, 1fr)", track) : join(track, "minmax(0, 1fr)");
     }
-    return `minmax(180px, ${Math.round(this.ratio * 100)}%) ${separatorTrack} minmax(0, 1fr)`;
+    return join(`minmax(180px, ${Math.round(this.ratio * 100)}%)`, "minmax(0, 1fr)");
   }
 
   protected update(): void {
@@ -855,7 +857,7 @@ export class SplitView extends BaseElement {
 
     // Through a custom property: some CSS engines' inline-style setters reject
     // min()/max() inside track lists even where the cascade accepts them.
-    this.splitViewEl.style.setProperty(COLUMNS_PROPERTY, this.columns(collapsed, separatorShown ? `${SEPARATOR_SIZE}px` : "0px"));
+    this.splitViewEl.style.setProperty(COLUMNS_PROPERTY, this.columns(collapsed));
     this.splitViewEl.setAttribute("aria-label", this.label);
 
     for (const [pane, el] of [["primary", this.primaryEl], ["secondary", this.secondaryEl]] as const) {
@@ -877,7 +879,10 @@ export class SplitView extends BaseElement {
       this.railButtonEl.removeAttribute("aria-controls");
     }
 
-    this.separatorEl.hidden = !separatorShown;
+    // In flow whenever resizable (a placeholder while collapsed); removed
+    // entirely otherwise, as before collapse existed.
+    this.separatorEl.hidden = !resizable;
+    this.separatorEl.toggleAttribute("data-placeholder", resizable && Boolean(collapsed));
     this.separatorEl.tabIndex = separatorShown ? 0 : -1;
     const sizedPane = this.sizedPane;
     if (sizedPane) {
